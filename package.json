@@ -1,0 +1,23 @@
+{
+  "name": "poker-planning",
+  "version": "1.0.0",
+  "description": "Simple poker planning application with WebSocket support",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "build:cloud": "gcloud builds submit --tag europe-central2-docker.pkg.dev/zinovik-project/zinovik-repository/poker-planning --region=europe-west1 --project zinovik-project",
+    "deploy": "gcloud run deploy poker-planning --image europe-central2-docker.pkg.dev/zinovik-project/zinovik-repository/poker-planning:latest --platform managed --region europe-central2 --allow-unauthenticated --project zinovik-project --service-account=poker-planning@zinovik-project.iam.gserviceaccount.com "
+  },
+  "keywords": ["poker", "planning", "websocket", "agile"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "ws": "^8.14.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
+

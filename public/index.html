@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Poker Planning</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .welcome-screen {
+            text-align: center;
+        }
+
+        .welcome-screen h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 5px;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .room-info {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .room-id {
+            font-family: monospace;
+            font-size: 18px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .participants {
+            margin-bottom: 30px;
+        }
+
+        .participants h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .participant-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .participant {
+            background: #f5f5f5;
+            padding: 12px 20px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .participant.voted {
+            background: #e8f5e9;
+            border: 2px solid #4caf50;
+        }
+
+        .participant-name {
+            font-weight: 500;
+        }
+
+        .participant-vote {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .vote-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #4caf50;
+        }
+
+        .voting-buttons {
+            margin-bottom: 30px;
+        }
+
+        .voting-buttons h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .vote-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .vote-btn {
+            min-width: 60px;
+            height: 80px;
+            font-size: 24px;
+            background: white;
+            border: 3px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .vote-btn:hover {
+            border-color: #667eea;
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .vote-btn.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .vote-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed !important;
+        }
+
+        .vote-btn:disabled:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .status {
+            text-align: center;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .copy-btn {
+            padding: 8px 16px;
+            background: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .copy-btn:hover {
+            background: #45a049;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .room-info {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🃏 Poker Planning</h1>
+            <p>Simple and collaborative estimation tool</p>
+        </div>
+
+        <!-- Welcome Screen -->
+        <div id="welcomeScreen" class="card welcome-screen">
+            <h2>Welcome to Poker Planning</h2>
+            <div class="input-group">
+                <label for="roomIdInput">Room ID (leave empty to create new room)</label>
+                <input type="text" id="roomIdInput" placeholder="Enter room ID or leave empty">
+            </div>
+            <div class="input-group">
+                <label for="nameInput">Your Name</label>
+                <input type="text" id="nameInput" placeholder="Enter your name" required>
+            </div>
+            <div id="errorMessage" class="error hidden"></div>
+            <div>
+                <button id="createRoomBtn" class="btn btn-primary">Create New Room</button>
+                <button id="joinRoomBtn" class="btn btn-primary">Join Room</button>
+            </div>
+        </div>
+
+        <!-- Planning Screen -->
+        <div id="planningScreen" class="hidden">
+            <div class="card">
+                <div class="room-info">
+                    <div>
+                        <strong>Room ID:</strong> <span class="room-id" id="currentRoomId"></span>
+                    </div>
+                    <button id="copyRoomBtn" class="copy-btn">Copy Room Link</button>
+                </div>
+
+                <div class="participants">
+                    <h3>Participants</h3>
+                    <div class="participant-list" id="participantList"></div>
+                </div>
+
+                <div class="voting-buttons">
+                    <h3>Select Your Estimate</h3>
+                    <div class="vote-options">
+                        <button class="vote-btn" data-vote="1">1</button>
+                        <button class="vote-btn" data-vote="2">2</button>
+                        <button class="vote-btn" data-vote="3">3</button>
+                        <button class="vote-btn" data-vote="5">5</button>
+                        <button class="vote-btn" data-vote="8">8</button>
+                        <button class="vote-btn" data-vote="13">13</button>
+                        <button class="vote-btn" data-vote="☕">☕</button>
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <button id="revealBtn" class="btn btn-primary">Reveal Votes</button>
+                    <button id="resetBtn" class="btn btn-secondary">Reset Round</button>
+                    <button id="leaveBtn" class="btn btn-secondary">Leave Room</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="statusMessage" class="status hidden"></div>
+    </div>
+
+    <script>
+        let ws = null;
+        let currentRoomId = null;
+        let currentVote = null;
+        let isRevealed = false;
+
+        // Get room ID from URL if present
+        const urlParams = new URLSearchParams(window.location.search);
+        const roomFromUrl = urlParams.get('room');
+        if (roomFromUrl) {
+            document.getElementById('roomIdInput').value = roomFromUrl;
+        }
+
+        function connectWebSocket() {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${protocol}//${window.location.host}`;
+            
+            ws = new WebSocket(wsUrl);
+
+            ws.onopen = () => {
+                showStatus('Connected to server', 'success');
+            };
+
+            ws.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                handleMessage(data);
+            };
+
+            ws.onclose = () => {
+                showStatus('Disconnected from server. Refreshing...', 'error');
+                setTimeout(() => {
+                    window.location.reload();
+                }, 2000);
+            };
+
+            ws.onerror = (error) => {
+                console.error('WebSocket error:', error);
+                showError('Connection error. Please refresh the page.');
+            };
+        }
+
+        function handleMessage(data) {
+            switch (data.type) {
+                case 'connected':
+                    console.log('Connected to server');
+                    break;
+
+                case 'room_created':
+                    currentRoomId = data.roomId;
+                    joinRoom(currentRoomId);
+                    break;
+
+                case 'joined':
+                    currentRoomId = data.roomId;
+                    showPlanningScreen();
+                    updateRoomId();
+                    break;
+
+                case 'state':
+                    updateRevealState(data.revealed);
+                    updateParticipants(data.participants);
+                    break;
+
+                case 'error':
+                    showError(data.message);
+                    break;
+            }
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.classList.remove('hidden');
+            setTimeout(() => {
+                errorDiv.classList.add('hidden');
+            }, 5000);
+        }
+
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('statusMessage');
+            statusDiv.textContent = message;
+            statusDiv.style.color = type === 'success' ? '#4caf50' : '#c62828';
+            statusDiv.classList.remove('hidden');
+            setTimeout(() => {
+                statusDiv.classList.add('hidden');
+            }, 3000);
+        }
+
+        function showPlanningScreen() {
+            document.getElementById('welcomeScreen').classList.add('hidden');
+            document.getElementById('planningScreen').classList.remove('hidden');
+        }
+
+        function showWelcomeScreen() {
+            document.getElementById('welcomeScreen').classList.remove('hidden');
+            document.getElementById('planningScreen').classList.add('hidden');
+            currentRoomId = null;
+            currentVote = null;
+        }
+
+        function updateRoomId() {
+            document.getElementById('currentRoomId').textContent = currentRoomId;
+            // Update URL without reloading
+            const newUrl = `${window.location.pathname}?room=${currentRoomId}`;
+            window.history.pushState({}, '', newUrl);
+        }
+
+        function updateParticipants(participants) {
+            const participantList = document.getElementById('participantList');
+            participantList.innerHTML = '';
+
+            participants.forEach(participant => {
+                const div = document.createElement('div');
+                div.className = 'participant';
+                
+                if (participant.voted) {
+                    div.classList.add('voted');
+                }
+
+                let content = `<span class="participant-name">${participant.name}</span>`;
+                
+                if (participant.vote !== null) {
+                    // Show actual vote when revealed
+                    content += `<span class="participant-vote">${participant.vote}</span>`;
+                } else if (participant.voted && !isRevealed) {
+                    // Show green indicator when voted but not revealed yet
+                    content += `<span class="vote-indicator"></span>`;
+                } else if (isRevealed && !participant.voted) {
+                    // Show sleeping emoji ONLY when revealed AND user didn't vote
+                    content += `<span class="participant-vote">😴</span>`;
+                }
+
+                div.innerHTML = content;
+                participantList.appendChild(div);
+            });
+        }
+
+        function updateRevealState(revealed) {
+            isRevealed = revealed;
+            
+            // Disable/enable voting buttons based on reveal state
+            document.querySelectorAll('.vote-btn').forEach(btn => {
+                if (revealed) {
+                    btn.disabled = true;
+                    btn.style.opacity = '0.5';
+                    btn.style.cursor = 'not-allowed';
+                } else {
+                    btn.disabled = false;
+                    btn.style.opacity = '1';
+                    btn.style.cursor = 'pointer';
+                    btn.classList.remove('selected');
+                }
+            });
+        }
+
+        function createRoom() {
+            const name = document.getElementById('nameInput').value.trim();
+            
+            if (!name) {
+                showError('Please enter your name');
+                return;
+            }
+
+            ws.send(JSON.stringify({
+                type: 'create_room'
+            }));
+
+            // Store name for joining after room is created
+            window.tempName = name;
+        }
+
+        function joinRoom(roomId) {
+            const name = window.tempName || document.getElementById('nameInput').value.trim();
+            
+            if (!name) {
+                showError('Please enter your name');
+                return;
+            }
+
+            if (!roomId) {
+                showError('Please enter a room ID');
+                return;
+            }
+
+            ws.send(JSON.stringify({
+                type: 'join_room',
+                roomId: roomId,
+                name: name
+            }));
+        }
+
+        function vote(value) {
+            if (!currentRoomId || isRevealed) return;
+
+            currentVote = value;
+            
+            // Update button states
+            document.querySelectorAll('.vote-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            event.target.classList.add('selected');
+
+            ws.send(JSON.stringify({
+                type: 'vote',
+                vote: value
+            }));
+        }
+
+        function reveal() {
+            if (!currentRoomId) return;
+
+            ws.send(JSON.stringify({
+                type: 'reveal'
+            }));
+        }
+
+        function reset() {
+            if (!currentRoomId) return;
+
+            currentVote = null;
+            isRevealed = false;
+
+            ws.send(JSON.stringify({
+                type: 'reset'
+            }));
+        }
+
+        function leaveRoom() {
+            if (ws) {
+                ws.close();
+            }
+            window.location.reload();
+        }
+
+        function copyRoomLink() {
+            const roomLink = `${window.location.origin}${window.location.pathname}?room=${currentRoomId}`;
+            navigator.clipboard.writeText(roomLink).then(() => {
+                showStatus('Room link copied to clipboard!', 'success');
+            }).catch(() => {
+                showError('Failed to copy link');
+            });
+        }
+
+        // Event listeners
+        document.getElementById('createRoomBtn').addEventListener('click', createRoom);
+        
+        document.getElementById('joinRoomBtn').addEventListener('click', () => {
+            const roomId = document.getElementById('roomIdInput').value.trim();
+            if (roomId) {
+                joinRoom(roomId);
+            } else {
+                showError('Please enter a room ID or click "Create New Room"');
+            }
+        });
+
+        document.getElementById('revealBtn').addEventListener('click', reveal);
+        document.getElementById('resetBtn').addEventListener('click', reset);
+        document.getElementById('leaveBtn').addEventListener('click', leaveRoom);
+        document.getElementById('copyRoomBtn').addEventListener('click', copyRoomLink);
+
+        // Vote button listeners
+        document.querySelectorAll('.vote-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                vote(e.target.dataset.vote);
+            });
+        });
+
+        // Allow Enter key to submit
+        document.getElementById('nameInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                const roomId = document.getElementById('roomIdInput').value.trim();
+                if (roomId) {
+                    joinRoom(roomId);
+                } else {
+                    createRoom();
+                }
+            }
+        });
+
+        document.getElementById('roomIdInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                const roomId = document.getElementById('roomIdInput').value.trim();
+                if (roomId) {
+                    joinRoom(roomId);
+                } else {
+                    createRoom();
+                }
+            }
+        });
+
+        // Initialize WebSocket connection
+        connectWebSocket();
+    </script>
+</body>
+</html>
+
